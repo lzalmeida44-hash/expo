@@ -1,5 +1,17 @@
 # Changelog
 
+## 58.1.0
+
+### Minor Changes
+
+- [Android] Add `contrastLevel` to the Jetpack Compose `Host`, `getMaterialColors`, and `useMaterialColors`. It sets the contrast of the Material 3 palette that `seedColor` generates, from `-1` to `1`. ([#54474](https://github.com/expo/expo/pull/54474) by [@intergalacticspacehighway](https://github.com/intergalacticspacehighway))
+
+### Patch Changes
+
+- [Android] Fix the universal `BottomSheet` opening partially expanded when `snapPoints` is omitted. The sheet now opens at its content height, as on iOS. ([#54486](https://github.com/expo/expo/pull/54486) by [@Siihyun](https://github.com/Siihyun))
+- [Android] Fix `Text`, nested text spans and `TextInput` always rendering the regular face of a custom font family. `fontWeight` now selects the matching face registered through the `expo-font` config plugin. ([#54666](https://github.com/expo/expo/pull/54666) by [@dileepapeiris](https://github.com/dileepapeiris))
+- [Android] Fix `LazyColumn` and `LazyRow` content disappearing before a navigation pop transition finishes. `ExpoComposeView` now has an `onComposableChildrenChanged()` hook that is not called while a removed child is still animating out, and the lazy list views update their child state from it. ([#54361](https://github.com/expo/expo/pull/54361) by [@intergalacticspacehighway](https://github.com/intergalacticspacehighway))
+
 ## 58.0.30
 
 ### Patch Changes
