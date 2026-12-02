@@ -1,4 +1,355 @@
----
+---import React, { useState } from 'react';
+import {
+  SafeAreaView,
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  Alert,
+} from 'react-native';
+
+export default function App() {
+  // Alterna visualização para testar os dois lados no mesmo celular
+  const [perfil, setPerfil] = useState('passageiro');
+
+  // Dados da corrida
+  const [origem, setOrigem] = useState('Terminal 4 - Cidade Nova');
+  const [destino, setDestino] = useState('Centro - Av. Eduardo Ribeiro');
+  const [valorEstimado, setValorEstimado] = useState(18.5);
+  const [statusCorrida, setStatusCorrida] = useState('sem_corrida'); // sem_corrida | aguardando | aceita | finalizada
+
+  const taxaPlataforma = (valorEstimado * 0.15).toFixed(2); // Exemplo: 15% de retenção
+  const repasseMotorista = (valorEstimado * 0.85).toFixed(2); // Exemplo: 85% motorista
+
+  function solicitarCorrida() {
+    if (!origem.trim() || !destino.trim()) {
+      Alert.alert('Atenção', 'Preencha origem e destino antes de solicitar.');
+      return;
+    }
+    setStatusCorrida('aguardando');
+  }
+
+  function aceitarCorrida() {
+    setStatusCorrida('aceita');
+  }
+
+  function finalizarCorrida() {
+    setStatusCorrida('finalizada');
+  }
+
+  function novaCorrida() {
+    setStatusCorrida('sem_corrida');
+  }
+
+  return (
+    <SafeAreaView style={styles.container}>
+      {/* Barra superior para alternar entre Passageiro e Motorista no teste */}
+      <View style={styles.switchBar}>
+        <TouchableOpacity
+          style={[styles.tab, perfil === 'passageiro' && styles.tabAtiva]}
+          onPress={() => setPerfil('passageiro')}
+        >
+          <Text style={[styles.tabTexto, perfil === 'passageiro' && styles.tabTextoAtivo]}>
+            Modo Passageiro
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.tab, perfil === 'motorista' && styles.tabAtiva]}
+          onPress={() => setPerfil('motorista')}
+        >
+          <Text style={[styles.tabTexto, perfil === 'motorista' && styles.tabTextoAtivo]}>
+            Modo Motorista
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Área simulada de Mapa */}
+      <View style={styles.mapaSimulado}>
+        <Text style={styles.mapaTitulo}>MAPA / ROTA EM TEMPO REAL</Text>
+        <Text style={styles.mapaSub}>
+          {origem} ➔ {destino}
+        </Text>
+        <Text style={styles.statusBadge}>Status: {statusCorrida.toUpperCase()}</Text>
+      </View>
+
+      {/* PAINEL DO PASSAGEIRO */}
+      {perfil === 'passageiro' ? (
+        <View style={styles.card}>
+          <Text style={styles.titulo}>Para onde vamos?</Text>
+
+          <Text style={styles.label}>Origem</Text>
+          <TextInput
+            style={styles.input}
+            value={origem}
+            onChangeText={setOrigem}
+            placeholder="Digite o local de partida"
+          />
+
+          <Text style={styles.label}>Destino</Text>
+          <TextInput
+            style={styles.input}
+            value={destino}
+            onChangeText={setDestino}
+            placeholder="Digite o destino"
+          />
+
+          <View style={styles.resumoValor}>
+            <Text style={styles.valorLabel}>Valor estimado:</Text>
+            <Text style={styles.valorNumero}>R$ {valorEstimado.toFixed(2)}</Text>
+          </View>
+
+          {statusCorrida === 'sem_corrida' && (
+            <TouchableOpacity style={styles.botaoPrincipal} onPress={solicitarCorrida}>
+              <Text style={styles.botaoTexto}>Solicitar Corrida</Text>
+            </TouchableOpacity>
+          )}
+
+          {statusCorrida === 'aguardando' && (
+            <View style={styles.avisoBox}>
+              <Text style={styles.avisoTexto}>
+                Procurando motorista próximo... (Mude para "Modo Motorista" acima para aceitar)
+              </Text>
+            </View>
+          )}
+
+          {statusCorrida === 'aceita' && (
+            <View style={styles.avisoBoxVerde}>
+              <Text style={styles.avisoTextoVerde}>
+                Motorista a caminho! Acompanhe o trajeto.
+              </Text>
+            </View>
+          )}
+
+          {statusCorrida === 'finalizada' && (
+            <TouchableOpacity style={styles.botaoSecundario} onPress={novaCorrida}>
+              <Text style={styles.botaoTexto}>Corrida Concluída - Pedir Outra</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      ) : (
+        /* PAINEL DO MOTORISTA */
+        <View style={styles.card}>
+          <Text style={styles.titulo}>Painel do Motorista</Text>
+
+          {statusCorrida === 'sem_corrida' && (
+            <Text style={styles.infoNeutra}>
+              Nenhuma chamada no momento. Solicite uma corrida no Modo Passageiro para testar.
+            </Text>
+          )}
+
+          {statusCorrida === 'aguardando' && (
+            <View>
+              <Text style={styles.chamadaTitulo}>Nova corrida disponível!</Text>
+              <Text style={styles.detalhe}>Embarque: {origem}</Text>
+              <Text style={styles.detalhe}>Destino: {destino}</Text>
+              <Text style={styles.detalhe}>Valor total: R$ {valorEstimado.toFixed(2)}</Text>
+              <Text style={styles.detalheDestaque}>
+                Seu ganho líquido (85%): R$ {repasseMotorista}
+              </Text>
+
+              <TouchableOpacity style={styles.botaoAceitar} onPress={aceitarCorrida}>
+                <Text style={styles.botaoTexto}>Aceitar Corrida</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {statusCorrida === 'aceita' && (
+            <View>
+              <Text style={styles.chamadaTitulo}>Corrida em andamento</Text>
+              <Text style={styles.detalhe}>Passageiro embarcado rumo a: {destino}</Text>
+
+              <TouchableOpacity style={styles.botaoPrincipal} onPress={finalizarCorrida}>
+                <Text style={styles.botaoTexto}>Finalizar Corrida</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {statusCorrida === 'finalizada' && (
+            <View style={styles.avisoBoxVerde}>
+              <Text style={styles.avisoTextoVerde}>
+                Corrida finalizada! Repasse motorista: R$ {repasseMotorista} | Taxa plataforma: R$ {taxaPlataforma}
+              </Text>
+            </View>
+          )}
+        </View>
+      )}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F3F4F6',
+    padding: 16,
+  },
+  switchBar: {
+    flexDirection: 'row',
+    backgroundColor: '#E5E7EB',
+    borderRadius: 10,
+    padding: 4,
+    marginBottom: 14,
+  },
+  tab: {
+    flex: 1,
+    paddingVertical: 10,
+    alignItems: 'center',
+    borderRadius: 8,
+  },
+  tabAtiva: {
+    backgroundColor: '#111827',
+  },
+  tabTexto: {
+    fontWeight: '600',
+    color: '#374151',
+  },
+  tabTextoAtivo: {
+    color: '#FFFFFF',
+  },
+  mapaSimulado: {
+    height: 150,
+    backgroundColor: '#DBEAFE',
+    borderRadius: 14,
+    padding: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#93C5FD',
+  },
+  mapaTitulo: {
+    fontWeight: 'bold',
+    color: '#1E3A8A',
+    fontSize: 13,
+    marginBottom: 6,
+  },
+  mapaSub: {
+    color: '#1E40AF',
+    textAlign: 'center',
+    marginBottom: 10,
+  },
+  statusBadge: {
+    backgroundColor: '#1E3A8A',
+    color: '#FFFFFF',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+    fontSize: 11,
+    fontWeight: 'bold',
+  },
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    padding: 18,
+    elevation: 2,
+  },
+  titulo: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#111827',
+    marginBottom: 14,
+  },
+  label: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#4B5563',
+    marginBottom: 4,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    borderRadius: 8,
+    padding: 10,
+    marginBottom: 12,
+    backgroundColor: '#F9FAFB',
+  },
+  resumoValor: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginVertical: 10,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
+  },
+  valorLabel: {
+    fontSize: 15,
+    color: '#374151',
+  },
+  valorNumero: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#111827',
+  },
+  botaoPrincipal: {
+    backgroundColor: '#111827',
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  botaoAceitar: {
+    backgroundColor: '#059669',
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  botaoSecundario: {
+    backgroundColor: '#2563EB',
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  botaoTexto: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  avisoBox: {
+    backgroundColor: '#FEF3C7',
+    padding: 12,
+    borderRadius: 8,
+    marginTop: 8,
+  },
+  avisoTexto: {
+    color: '#92400E',
+    fontWeight: '500',
+  },
+  avisoBoxVerde: {
+    backgroundColor: '#D1FAE5',
+    padding: 12,
+    borderRadius: 8,
+    marginTop: 8,
+  },
+  avisoTextoVerde: {
+    color: '#065F46',
+    fontWeight: '600',
+  },
+  infoNeutra: {
+    color: '#6B7280',
+    lineHeight: 20,
+  },
+  chamadaTitulo: {
+    fontSize: 17,
+    fontWeight: 'bold',
+    color: '#111827',
+    marginBottom: 8,
+  },
+  detalhe: {
+    color: '#374151',
+    marginBottom: 4,
+  },
+  detalheDestaque: {
+    color: '#059669',
+    fontWeight: 'bold',
+    marginTop: 6,
+  },
+});
+
 title: Configure with app config
 description: Learn about what app.json/app.config.js/app.config.ts files are and how you can customize and use them dynamically.
 ---
